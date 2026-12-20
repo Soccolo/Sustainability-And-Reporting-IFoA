@@ -10,9 +10,8 @@ Claude searches the source report for transferable content and either
   - drafts what is supportable and flags what is missing, or
   - emits a gap box explaining what the company needs to add.
 
-The drafter never invents target-domain content (e.g. nature data for a
-TNFD draft) that is not present in the source report — anything without
-supporting evidence in the report becomes a gap, not prose.
+The prompt asks for gaps where evidence is missing. All generated claims
+and citations still require human verification.
 """
 
 import json
@@ -20,6 +19,8 @@ import json
 import anthropic
 import streamlit as st
 from io import BytesIO
+
+import limitations
 
 # ============================================
 # CONSTANTS
@@ -411,12 +412,8 @@ def render_drafter_tab(framework_requirements, requirement_refs,
     st.markdown("### Report Drafter")
     st.markdown(
         "Upload a **TCFD** report and generate a first draft of a **TNFD** "
-        "report (or the reverse). The drafter writes only what your "
-        "existing report supports — every drafted paragraph cites the "
-        "source pages it came from, and anything your report doesn't "
-        "cover becomes a clearly-marked gap explaining what you need to "
-        "add. It will not invent nature or climate content that isn't "
-        "there."
+        "report (or the reverse). The drafter is prompted to cite source "
+        "pages and flag gaps. It can invent details or cite the wrong page."
     )
     st.warning(
         "This is an AI-generated first draft, not professional advice. "
@@ -459,11 +456,9 @@ def render_drafter_tab(framework_requirements, requirement_refs,
         )
         model = DRAFTER_MODELS[model_label]
 
-        n_reqs = sum(
-            len(reqs)
-            for reqs in framework_requirements.get(target_fw, {}).values()
-        )
-        n_topics = len(framework_requirements.get(target_fw, {}))
+        topic_sizes = list(map(len, framework_requirements.get(target_fw, {}).values()))
+        n_reqs = sum(topic_sizes)
+        n_topics = len(topic_sizes)
         st.markdown(
             f"Drafting against **{n_reqs}** {target_fw} requirements "
             f"across **{n_topics}** pillars "
@@ -473,6 +468,7 @@ def render_drafter_tab(framework_requirements, requirement_refs,
 
     with upload_col:
         st.markdown(f"**Upload your {source_fw} report**")
+        st.warning(limitations.PUBLIC_ONLY)
         uploaded_file = st.file_uploader(
             "Choose a PDF file", type="pdf", key="drafter_file",
             help=f"Upload the {source_fw} report to draft from",
@@ -497,6 +493,10 @@ def render_drafter_tab(framework_requirements, requirement_refs,
             if page_start > page_end:
                 st.warning("'From page' must be ≤ 'To page'.")
 
+    if uploaded_file:
+        limitations.show_preview(
+            (model,), topic_sizes, [page_end - page_start + 1], drafting=True,
+        )
     draft_disabled = not uploaded_file or not api_key
 
     if st.button(

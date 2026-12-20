@@ -27,6 +27,7 @@ from io import BytesIO
 from collections import defaultdict
 
 import report_drafter
+import limitations
 from startup_compat import import_module_with_exports
 
 _ANALYSIS_CORE_EXPORTS = (
@@ -1917,10 +1918,13 @@ def main():
     # Load similarity CSVs
     similarity_data = load_similarity_data()
 
-    tab0, tab1, tab2, tab3, tab4 = st.tabs([
+    tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs([
         "Welcome", "Framework Map", "Report Analyser",
-        "Side-by-Side Comparison", "Report Drafter (Beta)"
+        "Side-by-Side Comparison", "Report Drafter (Beta)", "Limitations & TAS 100"
     ])
+
+    with tab5:
+        limitations.render_tab(framework_requirements, FRAMEWORK_URLS)
 
     # ============================================
     # TAB 0: WELCOME / INTRODUCTION
@@ -2037,9 +2041,8 @@ def main():
                 "API key needed", "#B4472F",
                 "Takes a report written for one framework and drafts the "
                 "equivalent disclosure for another (e.g. TCFD → TNFD). "
-                "Every paragraph cites the source pages it came from, and "
-                "anything your report can't support is flagged as a gap "
-                "rather than invented.",
+                "The drafter is asked to cite source pages and flag "
+                "unsupported disclosures as gaps. It can make mistakes.",
                 "Use it for a first draft only. Every line needs human "
                 "review before it goes anywhere near a published report.",
             ),
@@ -2072,12 +2075,16 @@ def main():
 
         # ── 2. Before you start ──
         st.markdown("### Before you start")
+        st.info(
+            "Read **Limitations & TAS 100** for framework editions, data protection, "
+            "testing and the environmental impact of a run. No API key is needed."
+        )
         st.markdown(
             '<div style="background:#EDE7D8;border:1px solid #DDD5C2;'
             'border-radius:12px;padding:18px 20px;margin-bottom:8px;">'
             '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.6;'
             'color:#4B5A50;"><strong style="color:#152018;">An API key for '
-            'each provider you use</strong> — three of the four tabs send '
+            'each provider you use</strong> — three tabs send '
             'text to a model. Claude models need an Anthropic key '
             '(<a href="https://console.anthropic.com" target="_blank" '
             'style="color:#1C6B4A;">console.anthropic.com</a>); GPT models '
@@ -2302,15 +2309,14 @@ def main():
                 "**The requirement lists come from people.** The "
                 "requirements for every framework are maintained by the IFoA "
                 "Sustainability and Reporting Working Party in a spreadsheet "
-                "(`ReportingFrameworks.xlsx`) and read straight from that "
+                "(`ReportingFrameworks_v1.xlsx`) and read straight from that "
                 "file. No model writes or edits them.\n\n"
                 "**The framework similarity scores are precomputed and "
                 "deterministic.** The overlaps shown on the Framework Map "
                 "come from a fixed similarity table, so the same comparison "
                 "returns the same number every time.\n\n"
-                "A model is only involved in reading *your* report and "
-                "matching it against those human-authored requirements — and, "
-                "if you enable the cascade, in reviewing that matching."
+                "The analyser, comparison and drafter send report content "
+                "to the selected model providers when you run them."
             )
 
         with st.expander("⚠️  What this tool is not"):
@@ -2454,6 +2460,9 @@ def main():
                 format_func=lambda x: x.replace("_", " ").title(),
                 help="Filter similarity scores by topic area"
             )
+
+        if selected_framework == "PRA":
+            st.warning(limitations.PRA_WARNING)
 
         # --- Main content: Similarity table (prominent) + Legend ---
         content_col, legend_col = st.columns([3, 1])
@@ -3023,13 +3032,13 @@ def main():
 
             st.session_state.selected_frameworks = selected_frameworks
 
-            total_reqs = sum(
-                sum(
-                    len(reqs)
-                    for reqs in framework_requirements.get(fw, {}).values()
-                )
+            group_sizes = [
+                sum(map(len, framework_requirements.get(fw, {}).values()))
                 for fw in selected_frameworks
-            )
+            ]
+            total_reqs = sum(group_sizes)
+            if "PRA" in selected_frameworks:
+                st.warning(limitations.PRA_WARNING)
             st.markdown(
                 f"**{len(selected_frameworks)}** framework(s) selected "
                 f"\u00b7 **{total_reqs}** requirements"
@@ -3037,6 +3046,7 @@ def main():
 
         with upload_col:
             st.markdown("**Upload Document**")
+            st.warning(limitations.PUBLIC_ONLY)
             if is_review_cascade:
                 st.info(
                     "**Processing time:** Reviewed cascade makes two full "
@@ -3212,6 +3222,13 @@ def main():
             or not credentials_ready
             or bool(pending_batch_id)
         )
+
+        if not pending_batch_id and (uploaded_file or pasted_text.strip()):
+            limitations.show_preview(
+                selected_cascade_models if is_review_cascade else (selected_model_id,),
+                group_sizes, [page_end - page_start + 1] if uploaded_file else [],
+                text=pasted_text, vision_limit=30 if use_vision else 0, batch=use_batch_api,
+            )
 
         if st.button(
             "Analyse Report", disabled=analyse_disabled, type="primary"
@@ -4080,13 +4097,13 @@ def main():
                     cmp_selected.append(fw)
         st.session_state.cmp_selected_frameworks = cmp_selected
 
-        cmp_total_reqs = sum(
-            sum(
-                len(reqs)
-                for reqs in framework_requirements.get(fw, {}).values()
-            )
+        cmp_groups = [
+            sum(map(len, framework_requirements.get(fw, {}).values()))
             for fw in cmp_selected
-        )
+        ]
+        cmp_total_reqs = sum(cmp_groups)
+        if "PRA" in cmp_selected:
+            st.warning(limitations.PRA_WARNING)
         st.markdown(
             f"**{len(cmp_selected)}** framework(s) \u00b7 "
             f"**{cmp_total_reqs}** requirements each"
@@ -4094,6 +4111,7 @@ def main():
 
         # Two-column upload
         st.subheader("Upload Two Reports")
+        st.warning(limitations.PUBLIC_ONLY)
         up_col1, up_col2 = st.columns(2)
 
         with up_col1:
@@ -4148,6 +4166,12 @@ def main():
                         "To page", 1, total_b, total_b, key="cmp_pe_b"
                     )
 
+        if cmp_file_a and cmp_file_b:
+            limitations.show_preview(
+                (cmp_model_id,), cmp_groups,
+                [cmp_page_end_a - cmp_page_start_a + 1, cmp_page_end_b - cmp_page_start_b + 1],
+                vision_limit=20,
+            )
         cmp_disabled = (
             (not cmp_file_a or not cmp_file_b)
             or len(cmp_selected) == 0
