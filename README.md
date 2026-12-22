@@ -7,35 +7,38 @@ reporting frameworks with Anthropic Claude or OpenAI GPT models.
 ## Models and pricing
 
 Users can choose either a single model (Claude Haiku 5.5, GPT-6 Luna,
-or GPT-6 Sol) or configure all three roles in the optional reviewed
+or GPT-6.2 Sol) or configure all three roles in the optional reviewed
 cascade:
 
 1. **Analyst:** Claude Haiku 5.5 or GPT-6 Luna performs the
    initial assessment.
-2. **Reviewer:** GPT-6 Luna, Claude Haiku 5.5, GPT-5.6 Terra,
-   or Claude Sonnet 5.5 assesses every requirement blind: it reads the report itself and
+2. **Reviewer:** GPT-6 Luna, Claude Haiku 5.5, GPT-6.1 Terra,
+   or Claude Sonnet 5.6 assesses every requirement independently. It reads the report itself and
    never sees the analyst's verdict, evidence or rationale, so agreement is
    independent confirmation rather than the reviewer following the analyst.
-3. **Senior reviewer:** GPT-6 Sol or Claude Opus 5.5 reviews only requirements
-   where analyst and reviewer assign different classifications. GPT-6 Sol, the
+3. **Senior reviewer:** GPT-6.2 Sol or Claude Opus 5.6 reviews only requirements
+   where analyst and reviewer assign different classifications. GPT-6.2 Sol, the
    default, always runs in OpenAI Fast mode at medium reasoning effort.
 
 The analyst and reviewer must differ, as must the reviewer and senior reviewer.
 These rules are enforced in both the UI and analysis engine. Single-model runs
 never silently switch to a differently priced fallback.
 
-List prices below are USD per million tokens as of 7 October 2026:
+The Report Drafter offers Claude Sonnet 5.6 and Haiku 5.5.
+[OpenAI](https://developers.openai.com/api/docs/pricing/) and
+[Anthropic](https://platform.claude.com/docs/en/about-claude/pricing)
+list prices below are USD per million tokens as of 22 December 2026.
 
 | Model | Standard input / output | Cache read / write | Batch input / output |
 | --- | ---: | ---: | ---: |
 | Claude Haiku 5.5† | $0.10 / $0.50 | $0.01 / $0.125 | $0.05 / $0.25 |
 | GPT-6 Luna | $0.10 / $0.50 | $0.01 / $0.125 | $0.05 / $0.25 |
-| GPT-5.6 Terra | $2 / $12 | $0.20 / $2.50 | $1 / $6 |
-| Claude Sonnet 5.5 | $2 / $10 | $0.20 / $2.50 | $1 / $5 |
-| Claude Opus 5.5 | $4 / $20 | $0.20 / $5 | $2 / $10 |
-| GPT-6 Sol, Fast mode* | $4 / $20 | $0.40 / $5 | $1 / $5 |
+| GPT-6.1 Terra | $1 / $5 | $0.05 / $1.25 | $0.50 / $2.50 |
+| Claude Sonnet 5.6 | $2 / $10 | $0.10 / $2.50 | $1 / $5 |
+| Claude Opus 5.6 | $4 / $20 | $0.20 / $5 | $2 / $10 |
+| GPT-6.2 Sol, Fast mode* | $4 / $20 | $0.20 / $5 | $1 / $5 |
 
-\* GPT-6 Sol's standard rates are $2 / $10 (cache $0.20 / $2.50). The app
+\* GPT-6.2 Sol's standard rates are $2 / $10 (cache $0.10 / $2.50). The app
 requests Fast mode (`service_tier: "fast"`), which OpenAI bills at twice the
 standard rates, except for Batch API runs, which always use batch pricing. Each cost is taken from the tier the response reports: OpenAI
 can downgrade Fast mode requests to standard processing under its ramp-rate
@@ -53,17 +56,17 @@ Haiku 5.5 replaced Haiku 4.5, which is no longer selectable. Haiku 4.5 stays
 priced ($1 / $5) as a legacy model so earlier results and pending batches still
 cost correctly.
 
-Sonnet 5.5 keeps Sonnet 5's $2 / $10 price and, like it, runs with adaptive
-thinking because it does not accept a temperature setting. Opus 5.5 cache reads cost 0.05× input rather than the
-usual 0.1×. Vision tokenisation differs by provider, and reasoning tokens are
+Sonnet 5.6 and Opus 5.6 use adaptive thinking. Check the
+[Opus 5.6 retention requirements](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide)
+before use. Vision tokenisation differs by provider, and reasoning tokens are
 included in billed output. GPT requests above 272,000 prompt tokens are billed
 at OpenAI's long-context rates (2× input and cache, 1.5× output, for the whole
 request). Among Claude models only Haiku 5.5 has a long-context premium. The
 application calculates an estimated run cost from the usage returned by each provider.
 
-Superseded models (GPT-5.6 Luna, GPT-5.6 Sol, Claude Opus 5, and Claude
-Sonnet 5) can no longer be selected but stay priced in the catalogue, so results
-and pending batches created before the upgrade can still be costed and resumed.
+The catalogue retains historical prices for GPT-5.6 Luna, Terra and Sol,
+GPT-6 Sol and Claude Opus and Sonnet 5 and 5.5. Earlier results and pending
+batches keep their original model IDs.
 
 ## Limitations and peer review
 
@@ -118,10 +121,9 @@ energy figures, so the estimate is built from published research:
   3.1 70B 0.09 Wh, and Llama 3.1 405B 0.39 Wh per query of about 300 output
   tokens.
 - **Active parameters** come from EcoLogits' published ranges, taking the
-  geometric midpoint. GPT-6 Luna, GPT-6 Sol, Claude Opus 5.5, Claude Sonnet
-  5.5, and Claude Haiku 5.5 are not yet estimated, so they use their direct
-  predecessors (GPT-5.6 Luna, GPT-5.6 Sol, Claude Opus 5, Claude Sonnet 5, and
-  Claude Haiku 4.5) as documented proxies.
+  geometric midpoint. CIRRA uses the GPT-5.6 Luna, Terra and Sol estimates
+  as proxies for their current versions. It uses Claude Opus 5, Sonnet 5
+  and Haiku 4.5 for the corresponding Claude models.
 - **Prompt tokens** count as 0.2 of an output token, because they are processed
   in parallel. This matches both providers' 5:1 output-to-input price ratio.
   **Cache reads** skip recomputation and count as 0.02. Attention work grows

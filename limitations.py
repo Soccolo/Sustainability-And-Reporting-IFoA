@@ -172,7 +172,10 @@ and low-confidence items manually. Check every statement in a draft.
 **Data protection.** Uploaded files and pasted text reach the app server.
 When you run an analysis, comparison or draft, text and any selected images
 are sent to the relevant API providers. Retention, training and batch handling
-depend on your agreement and settings. Check
+depend on your agreement and settings.
+[Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide)
+requires 30-day retention unless your organisation qualifies for zero data retention.
+Check
 [Anthropic](https://privacy.claude.com/en/articles/7996875-can-you-delete-data-that-i-sent-via-api)
 and [OpenAI](https://platform.openai.com/docs/guides/your-data) terms before use.
 Keep exports secure as they can contain report extracts.
@@ -204,10 +207,7 @@ compare classifications with expert judgements. Consistent answers can still be 
         st.warning(PRA_WARNING)
         st.markdown(
             "The Working Party uses judgement to select, split and group disclosures. "
-            "CIRRA reads the Recommendation column in `ReportingFrameworks_v1.xlsx` "
-            "and removes duplicate text within each framework and topic. It does not "
-            "assess the separate guidance column, full context, scope or applicability. "
-            "Check the original wording and any amendments. SFDR is outside this workbook."
+            "Check the original wording and any amendments. CIRRA does not cover SFDR."
         )
         rows = []
         for framework, topics in requirements.items():
