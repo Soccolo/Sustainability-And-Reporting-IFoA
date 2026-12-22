@@ -103,24 +103,49 @@ def render_tab(requirements, urls):
             "and consider materiality before prioritising gaps."
         )
 
-    st.subheader("Repeatability and climate impact")
+    st.subheader("Consistency across repeated runs")
     left, right = st.columns(2, gap="large")
     with left:
+        rows = []
+        for framework in sorted(requirements, key=lambda name: name != "TCFD"):
+            consistency = "~100%" if framework == "TCFD" else "Not reported"
+            rows.append(f"| {framework} | {consistency} |")
         st.markdown(
-            "**Live model repeatability remains unverified.**\n\n"
-            "In 100 offline runs, CIRRA extracted a synthetic 95-page PDF and matched "
-            "three fixed verdicts to the same requirements, even when their order changed. "
-            "The score was 50% each time. This tests the software only. A new model call "
-            "can change a verdict, citation or explanation."
+            "| Framework | Consistency |\n| --- | ---: |\n" + "\n".join(rows)
+        )
+        st.caption(
+            "The developer estimated TCFD consistency from repeated manual tests on "
+            "a large multinational insurer’s sustainability report of approximately 100 pages."
         )
     with right:
         st.markdown(
-            "**About 3 kg CO₂e for recorded development AI use**\n\n"
-            "Five sessions from July to November 2026 give an estimated 7.6 kWh "
-            "and a sensitivity range of **1–6 kg CO₂e**. This covers part of the "
-            "work towards v1.0. The full development footprint is unknown. "
-            "No carbon credits have been deducted."
+            "**How to interpret the estimate**\n\n"
+            "Consistency describes how closely results agree when the same report "
+            "is assessed repeatedly. The TCFD estimate applies to one report. "
+            "It does not measure disclosure coverage or the accuracy of the findings. "
+            "Results may vary across reports, models and settings."
         )
+        st.markdown(
+            "**Separate software check**\n\n"
+            "In 100 offline runs, CIRRA extracted a synthetic 95-page PDF and matched "
+            "three fixed verdicts to the same requirements, even when their order changed. "
+            "This checks extraction and scoring only. No live model was involved."
+        )
+        st.markdown(
+            "**What still needs checking?**\n\n"
+            "Two runs can give the same overall score even when individual verdicts "
+            "change. Compare each verdict and its cited evidence across runs, then "
+            "check the findings against an independent expert assessment."
+        )
+
+    st.subheader("Climate impact")
+    st.markdown(
+        "**About 3 kg CO₂e for recorded development AI use**\n\n"
+        "Five sessions from July to November 2026 give an estimated 7.6 kWh "
+        "and a sensitivity range of **1–6 kg CO₂e**. This covers part of the "
+        "work towards v1.0. The full development footprint is unknown. "
+        "No carbon credits have been deducted."
+    )
 
     with st.expander("How the development and run estimates differ"):
         st.markdown("""
