@@ -466,17 +466,18 @@ class AnalysisCoreTests(unittest.TestCase):
     def test_model_catalog_and_picker_prices_are_consistent(self):
         self.assertEqual(analysis_core.PRIMARY_MODEL, analysis_core.HAIKU_MODEL)
         self.assertEqual(analysis_core.LUNA_MODEL, "gpt-6-luna")
-        self.assertEqual(analysis_core.OPUS_MODEL, "claude-opus-5-5")
-        self.assertEqual(analysis_core.SOL_MODEL, "gpt-6-sol")
+        self.assertEqual(analysis_core.TERRA_MODEL, "gpt-6.1-terra")
+        self.assertEqual(analysis_core.OPUS_MODEL, "claude-opus-5-6")
+        self.assertEqual(analysis_core.SOL_MODEL, "gpt-6.2-sol")
         self.assertEqual(analysis_core.HAIKU_MODEL, "claude-haiku-5-5")
         self.assertEqual(analysis_core.HAIKU_55_MODEL, analysis_core.HAIKU_MODEL)
         self.assertEqual(
             analysis_core.LEGACY_HAIKU_MODEL, "claude-haiku-4-5-20251001"
         )
-        self.assertEqual(analysis_core.SONNET_MODEL, "claude-sonnet-5-5")
+        self.assertEqual(analysis_core.SONNET_MODEL, "claude-sonnet-5-6")
         self.assertEqual(
             analysis_core.get_model_config(analysis_core.SONNET_MODEL)["label"],
-            "Claude Sonnet 5.5",
+            "Claude Sonnet 5.6",
         )
         self.assertEqual(
             analysis_core.USER_SELECTABLE_MODELS,
@@ -504,16 +505,16 @@ class AnalysisCoreTests(unittest.TestCase):
                 "openai", 0.1, 0.5, 0.01, 0.125, 0.05, 0.25
             ),
             analysis_core.TERRA_MODEL: (
-                "openai", 2.0, 12.0, 0.2, 2.5, 1.0, 6.0
+                "openai", 1.0, 5.0, 0.05, 1.25, 0.5, 2.5
             ),
             analysis_core.SONNET_MODEL: (
-                "anthropic", 2.0, 10.0, 0.2, 2.5, 1.0, 5.0
+                "anthropic", 2.0, 10.0, 0.1, 2.5, 1.0, 5.0
             ),
             analysis_core.OPUS_MODEL: (
                 "anthropic", 4.0, 20.0, 0.2, 5.0, 2.0, 10.0
             ),
             analysis_core.SOL_MODEL: (
-                "openai", 2.0, 10.0, 0.2, 2.5, 1.0, 5.0
+                "openai", 2.0, 10.0, 0.1, 2.5, 1.0, 5.0
             ),
         }
         for model_id, values in expected.items():
@@ -533,11 +534,11 @@ class AnalysisCoreTests(unittest.TestCase):
             self.assertIn("per 1M tokens", analysis_core.model_picker_label(model_id))
         self.assertEqual(
             analysis_core.model_picker_label(analysis_core.SOL_MODEL),
-            "GPT-6 Sol (Fast mode) — $4 input / $20 output per 1M tokens",
+            "GPT-6.2 Sol (Fast mode) — $4 input / $20 output per 1M tokens",
         )
         self.assertEqual(
             analysis_core.model_picker_label(analysis_core.OPUS_MODEL),
-            "Claude Opus 5.5 — $4 input / $20 output per 1M tokens",
+            "Claude Opus 5.6 — $4 input / $20 output per 1M tokens",
         )
         with self.assertRaises(ValueError):
             analysis_core.estimate_usage_cost(
@@ -686,7 +687,7 @@ class AnalysisCoreTests(unittest.TestCase):
             300_000 * 8.0 / 1_000_000 + 1_000 * 30.0 / 1_000_000,
         )
 
-    def test_opus_5_5_uses_its_discounted_cache_read_rate(self):
+    def test_opus_5_6_uses_its_discounted_cache_read_rate(self):
         cost, savings = analysis_core.estimate_usage_cost(
             [
                 {
@@ -818,6 +819,10 @@ class AnalysisCoreTests(unittest.TestCase):
             *analysis_core.SENIOR_REVIEWER_MODELS,
         }
         for model_id in (
+            "gpt-6-sol",
+            "claude-sonnet-5-5",
+            "claude-opus-5-5",
+            analysis_core.LEGACY_TERRA_MODEL,
             analysis_core.LEGACY_LUNA_MODEL,
             analysis_core.LEGACY_SOL_MODEL,
             analysis_core.LEGACY_OPUS_MODEL,

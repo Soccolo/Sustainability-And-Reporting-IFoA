@@ -45,7 +45,7 @@ DRAFT_DIRECTIONS = {
 # Drafting models. Sonnet is recommended: drafting disclosure prose is a
 # harder task than the classification done in the Report Analyser.
 DRAFTER_MODELS = {
-    "Claude Sonnet 5.5 — recommended for drafting quality": "claude-sonnet-5-5",
+    "Claude Sonnet 5.6 — recommended for drafting quality": "claude-sonnet-5-6",
     "Claude Haiku 5.5 — lowest cost": "claude-haiku-5-5",
 }
 
@@ -192,7 +192,7 @@ def claude_draft_report(page_texts, first_page_number, source_fw, target_fw,
         )
         if resp.stop_reason == "max_tokens":
             raise ValueError("Response truncated (max_tokens reached)")
-        # Sonnet 5.5 and Haiku 5.5 run adaptive thinking by default, so the
+        # Sonnet and Haiku run adaptive thinking by default, so the
         # response may lead with thinking blocks — join the text blocks only.
         raw = "".join(
             block.text for block in resp.content if block.type == "text"
@@ -450,6 +450,8 @@ def render_drafter_tab(framework_requirements, requirement_refs,
         )
         source_fw, target_fw = DRAFT_DIRECTIONS[direction_label]
 
+        if st.session_state.get("drafter_model") not in DRAFTER_MODELS:
+            st.session_state.pop("drafter_model", None)
         model_label = st.selectbox(
             "Drafting model", list(DRAFTER_MODELS.keys()),
             key="drafter_model",

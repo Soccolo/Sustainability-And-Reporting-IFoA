@@ -33,7 +33,7 @@ from startup_compat import import_module_with_exports
 _ANALYSIS_CORE_EXPORTS = (
     # Revision-specific marker: a cached older analysis module can have all the
     # ordinary exports below, so this unique name triggers a one-time reload.
-    "ANALYSIS_CORE_REVISION_20261027_HAIKU_55_ONLY",
+    "ANALYSIS_CORE_REVISION_20261222",
     "ANALYST_MODELS",
     "AnalysisAuthenticationError",
     "CACHED_PROMPT_TOKEN_ENERGY_RATIO",
@@ -50,7 +50,7 @@ _ANALYSIS_CORE_EXPORTS = (
     "REVIEWER_MODELS",
     "SENIOR_REVIEWER_MODELS",
     "SOL_MODEL",
-    "TERRA_MODEL",
+    "LEGACY_TERRA_MODEL",
     "USER_SELECTABLE_MODELS",
     "analyze_report",
     "analyze_report_with_review_cascade",
@@ -82,7 +82,7 @@ from analysis_core import (
     REVIEWER_MODELS,
     SENIOR_REVIEWER_MODELS,
     SOL_MODEL,
-    TERRA_MODEL,
+    LEGACY_TERRA_MODEL,
     USER_SELECTABLE_MODELS,
     analyze_report,
     analyze_report_with_review_cascade,
@@ -882,7 +882,7 @@ def cascade_role_model(result, role):
     legacy_models = {
         "analyst": HAIKU_MODEL,
         "reviewer": LEGACY_LUNA_MODEL,
-        "senior_reviewer": TERRA_MODEL,
+        "senior_reviewer": LEGACY_TERRA_MODEL,
     }
     return legacy_models[role]
 
@@ -2126,7 +2126,7 @@ def main():
             (
                 "Pick the model, then paste the matching API key",
                 "In Single model mode you choose one of Claude Haiku 5.5, "
-                "GPT-6 Luna or GPT-6 Sol, and the app "
+                "GPT-6 Luna or GPT-6.2 Sol, and the app "
                 "shows that "
                 "model's price per million tokens. In cascade mode you "
                 "choose all three roles instead. The key box that appears "
@@ -2134,8 +2134,8 @@ def main():
                 "Haiku 5.5 or GPT-6 Luna — the cheap tier and the "
                 "right default. Haiku 5.5 and Luna are the cheapest, though "
                 "Haiku 5.5 charges 5× for a report longer than roughly "
-                "50,000 words. GPT-6 Sol is "
-                "OpenAI's flagship and runs in Fast mode, costing 40× Haiku 5.5 "
+                "50,000 words. GPT-6.2 Sol "
+                "runs in Fast mode, costing 40× Haiku 5.5 "
                 "per input token, so save it for a document you already "
                 "know is hard.",
             ),
@@ -2272,14 +2272,14 @@ def main():
                 "and gives every requirement a classification, evidence and "
                 "a confidence flag.\n\n"
                 "**2. Reviewer** — a *different* model (GPT-6 Luna, Haiku "
-                "5.5, GPT-5.6 Terra or Sonnet 5.5) assesses every "
+                "5.5, GPT-6.1 Terra or Sonnet 5.6) assesses every "
                 "requirement "
                 "blind: it reads the report itself and never sees the "
                 "analyst's verdict, so agreement is a genuine second opinion. "
                 "The app will not let the same model be both analyst and "
                 "reviewer.\n\n"
-                "**3. Senior reviewer** — GPT-6 Sol (Fast mode, medium "
-                "effort) or Claude Opus 5.5 is called **only** where the "
+                "**3. Senior reviewer** — GPT-6.2 Sol (Fast mode, medium "
+                "effort) or Claude Opus 5.6 is called **only** where the "
                 "analyst and reviewer disagreed, and adjudicates. You are "
                 "only charged for it on those items."
             )

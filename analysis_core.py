@@ -73,7 +73,7 @@ ALL_CLASSIFICATIONS = [
 # Bump this exported marker whenever Streamlit and analysis-core behaviour must
 # be deployed atomically. The entry point requires the exact marker name, which
 # makes an older cached module reload once before any analysis function is bound.
-ANALYSIS_CORE_REVISION_20261027_HAIKU_55_ONLY = True
+ANALYSIS_CORE_REVISION_20261222 = True
 _ASSESSMENT_ITEM_FIELDS = {
     "requirement_id",
     "topic",
@@ -100,14 +100,15 @@ HAIKU_MODEL = "claude-haiku-5-5"
 # selectable Haiku.
 HAIKU_55_MODEL = HAIKU_MODEL
 LUNA_MODEL = "gpt-6-luna"
-TERRA_MODEL = "gpt-5.6-terra"
-SONNET_MODEL = "claude-sonnet-5-5"
-OPUS_MODEL = "claude-opus-5-5"
-SOL_MODEL = "gpt-6-sol"
+TERRA_MODEL = "gpt-6.1-terra"
+SONNET_MODEL = "claude-sonnet-5-6"
+OPUS_MODEL = "claude-opus-5-6"
+SOL_MODEL = "gpt-6.2-sol"
 PRIMARY_MODEL = HAIKU_MODEL
 # Superseded models are no longer selectable. They stay priced so results and
 # pending batches created before an upgrade can still be costed and resumed.
 LEGACY_LUNA_MODEL = "gpt-5.6-luna"
+LEGACY_TERRA_MODEL = "gpt-5.6-terra"
 LEGACY_SOL_MODEL = "gpt-5.6-sol"
 LEGACY_OPUS_MODEL = "claude-opus-5"
 LEGACY_SONNET_MODEL = "claude-sonnet-5"
@@ -123,11 +124,10 @@ _OPENAI_LONG_CONTEXT_PRICING = {
 
 # One catalogue drives the pickers, request routing, and cost and emissions
 # estimates. Prices are USD per million tokens and reflect first-party API list
-# prices on 2026-10-07. Both providers apply a 50% Batch API discount. GPT-6 Sol
+# prices on 2026-12-22. Both providers apply a 50% Batch API discount. GPT-6.2 Sol
 # is requested in OpenAI Fast mode, which is billed at twice the standard rates.
 # active_parameters_b is EcoLogits' published range of active parameters in
-# billions. Models EcoLogits has not yet estimated use their direct
-# predecessor's range as a proxy, as recorded in parameter_source.
+# billions. New models use earlier estimates as documented proxies.
 MODEL_CATALOG: dict[str, dict[str, Any]] = {
     HAIKU_MODEL: {
         "label": "Claude Haiku 5.5",
@@ -180,6 +180,23 @@ MODEL_CATALOG: dict[str, dict[str, Any]] = {
         ),
     },
     TERRA_MODEL: {
+        "label": "GPT-6.1 Terra",
+        "provider": "openai",
+        "input_price": 1.0,
+        "cached_input_price": 0.05,
+        "cache_write_price": 1.25,
+        "output_price": 5.0,
+        "batch_input_price": 0.5,
+        "batch_output_price": 2.5,
+        "description": "OpenAI reviewer for text, charts and visual evidence",
+        "secret_name": "OPENAI_API_KEY",
+        **_OPENAI_LONG_CONTEXT_PRICING,
+        "active_parameters_b": (45, 150),
+        "parameter_source": (
+            "EcoLogits estimate for GPT-5.6 Terra, used as a proxy for GPT-6.1 Terra"
+        ),
+    },
+    LEGACY_TERRA_MODEL: {
         "label": "GPT-5.6 Terra",
         "provider": "openai",
         "input_price": 2.0,
@@ -188,17 +205,18 @@ MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "output_price": 12.0,
         "batch_input_price": 1.0,
         "batch_output_price": 6.0,
-        "description": "Higher-capability GPT-5.6 analysis at a higher cost",
+        "description": "Superseded by GPT-6.1 Terra",
+        "legacy": True,
         "secret_name": "OPENAI_API_KEY",
         **_OPENAI_LONG_CONTEXT_PRICING,
         "active_parameters_b": (45, 150),
         "parameter_source": "EcoLogits estimate for GPT-5.6 Terra",
     },
     SONNET_MODEL: {
-        "label": "Claude Sonnet 5.5",
+        "label": "Claude Sonnet 5.6",
         "provider": "anthropic",
         "input_price": 2.0,
-        "cached_input_price": 0.2,
+        "cached_input_price": 0.1,
         "cache_write_price": 2.5,
         "output_price": 10.0,
         "batch_input_price": 1.0,
@@ -211,14 +229,13 @@ MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "active_parameters_b": (29, 88),
         "parameter_source": (
             "EcoLogits estimate for Claude Sonnet 5, used as a proxy for "
-            "Claude Sonnet 5.5"
+            "Claude Sonnet 5.6"
         ),
     },
     OPUS_MODEL: {
-        "label": "Claude Opus 5.5",
+        "label": "Claude Opus 5.6",
         "provider": "anthropic",
         "input_price": 4.0,
-        # Opus 5.5 cache hits cost 0.05x input rather than the usual 0.1x.
         "cached_input_price": 0.2,
         "cache_write_price": 5.0,
         "output_price": 20.0,
@@ -232,19 +249,19 @@ MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "active_parameters_b": (67, 200),
         "parameter_source": (
             "EcoLogits estimate for Claude Opus 5, used as a proxy for "
-            "Claude Opus 5.5"
+            "Claude Opus 5.6"
         ),
     },
     SOL_MODEL: {
-        "label": "GPT-6 Sol",
+        "label": "GPT-6.2 Sol",
         "provider": "openai",
         "input_price": 2.0,
-        "cached_input_price": 0.2,
+        "cached_input_price": 0.1,
         "cache_write_price": 2.5,
         "output_price": 10.0,
         "batch_input_price": 1.0,
         "batch_output_price": 5.0,
-        "description": "Flagship GPT-6 model for complex senior review",
+        "description": "OpenAI model for complex analysis and senior review",
         "secret_name": "OPENAI_API_KEY",
         **_OPENAI_LONG_CONTEXT_PRICING,
         # Always requested in Fast mode at medium effort. OpenAI bills Fast
@@ -255,7 +272,7 @@ MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "reasoning_effort": "medium",
         "active_parameters_b": (90, 300),
         "parameter_source": (
-            "EcoLogits estimate for GPT-5.6 Sol, used as a proxy for GPT-6 Sol"
+            "EcoLogits estimate for GPT-5.6 Sol, used as a proxy for GPT-6.2 Sol"
         ),
     },
     LEGACY_LUNA_MODEL: {
@@ -342,6 +359,22 @@ MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "legacy": True,
     },
 }
+# Preserve the previous catalogue's prices for stored results and pending batches.
+for previous_id, label, current_id in (
+    ("gpt-6-sol", "GPT-6 Sol", SOL_MODEL),
+    ("claude-sonnet-5-5", "Claude Sonnet 5.5", SONNET_MODEL),
+    ("claude-opus-5-5", "Claude Opus 5.5", OPUS_MODEL),
+):
+    current = MODEL_CATALOG[current_id]
+    MODEL_CATALOG[previous_id] = {
+        **current,
+        "label": label,
+        "cached_input_price": 0.2,
+        "description": f"Superseded by {current['label']}",
+        "parameter_source": current["parameter_source"].replace(current["label"], label),
+        "legacy": True,
+    }
+
 USER_SELECTABLE_MODELS = (HAIKU_MODEL, LUNA_MODEL, SOL_MODEL)
 ANALYST_MODELS = (HAIKU_MODEL, LUNA_MODEL)
 REVIEWER_MODELS = (
@@ -1904,7 +1937,7 @@ def _analyze_report_with_openai(
     model = get_model_config(model_id)
     if model["provider"] != "openai":
         raise ValueError(f"{model_id} is not an OpenAI model")
-    # A model can pin its reasoning effort (GPT-6 Sol always runs at medium);
+    # A model can pin its reasoning effort (GPT-6.2 Sol always runs at medium);
     # otherwise the caller's effort applies.
     reasoning_effort = model.get("reasoning_effort", reasoning_effort)
     if client is None:
