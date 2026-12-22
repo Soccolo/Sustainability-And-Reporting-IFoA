@@ -251,6 +251,39 @@ def cascade_item(
 
 
 class AnalysisCoreTests(unittest.TestCase):
+    def test_repeatable_scoring_with_fixed_responses(self):
+        """Offline regression only. No live classifications are generated."""
+        import pymupdf
+
+        with pymupdf.open() as pdf:
+            for n in range(1, 96):
+                pdf.new_page().insert_text((72, 72), f"Synthetic disclosure {n}")
+            source = BytesIO(pdf.tobytes())
+
+        labels = analysis_core.ALL_CLASSIFICATIONS
+        items = [
+            cascade_item(f"R{i:04d}", label, "high", "Fixed test verdict")
+            for i, label in enumerate(labels, 1)
+        ]
+        for run in range(100):
+            pages = analysis_core.extract_pdf_pages(source)
+            self.assertEqual(len(pages), 95)
+            self.assertEqual(pages[-1]["text"], "Synthetic disclosure 95")
+            items.reverse()
+            results, summaries, _ = analysis_core.analyze_report(
+                report_text=analysis_core.format_report_text(pages),
+                report_pages=pages, selected_frameworks=["Test"],
+                framework_requirements={"Test": {"Governance": ["A", "B", "C"]}},
+                framework_full_names={"Test": "Synthetic framework"},
+                api_key="unused", use_batch=False,
+                client=SequencedAnthropicClient([message_for(items)]),
+            )
+            self.assertEqual(
+                {r["requirement"]: r["classification"] for r in results},
+                dict(zip("ABC", labels)), f"run {run + 1}",
+            )
+            self.assertEqual(summaries["Test"]["avg_score"], 0.5)
+
     def test_optional_anthropic_loader_catches_nested_import_error(self):
         real_import = __import__
 

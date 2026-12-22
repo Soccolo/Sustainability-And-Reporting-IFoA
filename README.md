@@ -65,7 +65,45 @@ Superseded models (GPT-5.6 Luna, GPT-5.6 Sol, Claude Opus 5, and Claude
 Sonnet 5) can no longer be selected but stay priced in the catalogue, so results
 and pending batches created before the upgrade can still be costed and resumed.
 
+## Limitations and peer review
+
+Open **Limitations & TAS 100** for the framework register, data-handling
+precautions, development estimate and model review checklist. The workbook
+uses historical PRA SS3/19. It does not assess its replacement SS5/25 or SFDR.
+This tab documents review needs and does not certify TAS compliance.
+
+The offline regression test replays fixed verdicts 100 times on a synthetic
+95-page PDF. It checks extraction, matching and scoring only.
+
+### Optional live repeatability check
+
+The following command **sends the entire PDF, including selected page images,
+to Anthropic and incurs charges**. Use an authorised published report and set
+`ANTHROPIC_API_KEY` in the environment. Start with two runs to inspect cost
+and usage before considering a larger sample.
+
+```bash
+python repeatability.py published-report.pdf --live-runs 2
+```
+
+The check uses TCFD, the app's Haiku model, vision and standard requests.
+It prints a JSON header and one record per completed run. Save the report
+edition, code revision, date and output with the review record. Record any
+failure and the number completed. A failure stops the check. For a 100-run
+study, use `--live-runs 100` only after agreeing the budget.
+
+Compare runs 2 onward with run 1. Count exact label matches across all
+requirements, inspect changed IDs and extracts, and report the score range.
+The score runs from 0 to 1. Changed extracts include wording or ordering
+changes. Check accuracy separately against independent human assessments.
+
 ## Estimated CO2 emissions
+
+All three report tools show a planning estimate before submission. The
+preview uses page and requirement counts or pasted text length. The
+Limitations tab lists the token assumptions. The cascade shows both no
+disagreements and full senior review. Development uses a separate five-session
+estimate with different energy and grid assumptions.
 
 Every analysis and comparison shows an estimate of the electricity used to
 serve its API requests and the resulting operational emissions, next to the
